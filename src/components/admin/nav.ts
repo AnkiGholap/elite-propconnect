@@ -1,6 +1,6 @@
 import type { Permission } from "@/server/permissions/catalogue";
 
-export type NavIcon = "home" | "builders" | "projects" | "inventory" | "leads" | "partners" | "disputes" | "support" | "audit" | "settings" | "bell" | "search" | "visits" | "bookings" | "finance" | "reports" | "content" | "seo" | "privacy" | "marketing";
+export type NavIcon = "home" | "builders" | "projects" | "inventory" | "leads" | "partners" | "disputes" | "support" | "audit" | "settings" | "bell" | "search" | "visits" | "bookings" | "finance" | "reports" | "content" | "seo" | "privacy" | "marketing" | "requests";
 export type NavItem = { href: string; label: string; icon: NavIcon; permission?: Permission; anyOf?: Permission[] };
 export type NavGroup = { label: string; items: NavItem[] };
 
@@ -37,6 +37,7 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { href: "/admin/projects", label: "Projects", icon: "projects", permission: "project:read" },
       { href: "/admin/builders", label: "Builders", icon: "builders", permission: "builder:read" },
+      { href: "/admin/builder-requests", label: "Builder requests", icon: "requests", anyOf: ["project:review", "commission:claim:approve"] },
       { href: "/admin/inventory", label: "Inventory", icon: "inventory", permission: "inventory:read" },
     ],
   },

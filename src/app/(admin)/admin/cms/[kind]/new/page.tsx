@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/server/auth/session";
 import { PageHeader } from "@/components/admin/page";
-import { EntityEditor, blankContent } from "@/components/cms/entity-editor";
+import { EntityEditor } from "@/components/cms/entity-editor";
+import { blankContent } from "@/features/cms/blank";
 import { KIND_LABEL, KIND_ROUTE } from "@/features/cms/schema";
 
 export const metadata: Metadata = { title: "New content" };

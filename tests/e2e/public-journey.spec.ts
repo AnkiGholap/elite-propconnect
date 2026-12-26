@@ -17,7 +17,7 @@ test("home -> search -> detail -> enquiry", async ({ page }) => {
 
   const form = page.getByRole("complementary", { name: "Enquire about this project" }).or(page.getByRole("form", { name: /enquire/i })).first();
   await form.getByLabel("Full name").fill("E2E Buyer");
-  await form.getByLabel("Phone").fill("9800000099");
+  await form.getByRole("textbox", { name: "Phone" }).fill("9800000099");
   await form.getByRole("button", { name: "Send enquiry" }).click();
   await expect(form.getByText("Consent is required")).toBeVisible();
 

@@ -9,7 +9,8 @@ import { PageHeader, Panel, TableShell, Td, Th } from "@/components/admin/page";
 import { Notice } from "@/components/ui/status";
 import { buttonClass } from "@/components/ui/button";
 import { CampaignActions } from "@/components/marketing/campaign-actions";
-import { IntegrationBadge, Meter, StatusPill, rupees } from "@/components/marketing/ui";
+import { IntegrationBadge, Meter, StatusPill } from "@/components/marketing/ui";
+import { rupees } from "@/components/marketing/format";
 import { formatDateTimeIST } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Campaign" };

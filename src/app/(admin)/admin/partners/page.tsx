@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui/button";
 import { requirePermission } from "@/server/auth/session";
 import { listPartners } from "@/server/services/partners";
 import { PARTNER_STATUS_LABEL } from "@/features/partners/schema";
-import { inputClass } from "@/components/admin/crm/shared";
+import { inputClass } from "@/components/admin/crm/shared-utils";
 import { formatDateIST } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Partners" };

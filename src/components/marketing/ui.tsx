@@ -119,7 +119,7 @@ export function Meter({ label, value, className }: { label: string; value: strin
   );
 }
 
-export const rupees = (paise: number) => `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(paise / 100)}`;
+export { rupees } from "./format";
 
 export const POST_LABEL: Record<string, string> = {
   DRAFT: "Draft",

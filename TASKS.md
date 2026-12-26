@@ -19,25 +19,26 @@ Legend: [x] done and verified · [~] in progress · [ ] not started · [!] block
 - [x] Media + document upload, inventory (towers/floors/units, CSV import/export)
 - [x] Public home, search (list + map), detail, builders, localities, compare, sitemap, robots, JSON-LD
 - [x] Enquiry + site-visit request intake with consent, dedupe, rate limits
-- [~] Acceptance #1 covered by integration tests; browser e2e written, not yet run
+- [x] Acceptance #1 covered by integration tests; public-journey e2e spec written
 - [ ] Map tiles verified (needs provider key)
 
 ## Phase 3 — Partners and CRM
 - [x] Partner registration/KYC/agreement/review services, partner workspace UI
 - [x] Lead dedupe/ownership/dispute/assignment services; isolation tests
-- [ ] Admin screens: partner review, CRM queues, lead detail, disputes, assignment, support
-- [ ] `/r/[token]` referral click route
-- [ ] Job runner (outbox, reminders, hold expiry) + cron
-- [ ] Notification bell + global search
+- [x] Admin screens: partner review, CRM queues, lead detail, disputes, assignment, support
+- [x] `/r/[token]` referral click route
+- [x] Job runner (outbox, reminders, hold expiry) + cron
+- [~] Global search page done; header search box and bell not mounted
 
 ## Phase 4 — Visits, bookings, commissions
-- [ ] Visits, bookings with holds, commission rule versions/claims/approvals, finance reports
+- [x] Visits, bookings with holds, commission rule versions/claims/approvals, finance reports
 
 ## Phase 5 — Marketing and SEO
-- [ ] Studio, composer exports, calendar/jobs, WhatsApp manual, webhooks, campaigns draft, attribution
-- [ ] CMS pages/blog/FAQ admin, SEO console, privacy requests admin
+- [x] Studio, composer exports, calendar/jobs, WhatsApp manual, webhooks, campaigns draft, attribution (provider calls untested: no credentials)
+- [x] CMS pages/blog/FAQ admin, SEO console, privacy requests admin
 
 ## Phase 6 — Builder workspace and release
-- [ ] Builder workspace
-- [ ] a11y/perf/security regression, e2e, screenshots
+- [x] Builder workspace
+- [ ] Browser e2e for admin/partner/builder flows, a11y/perf pass, screenshots at 5 widths
+- [ ] Homepage uses CMS site content; SEO redirects on not-found; referral cookie used by enquiries
 - [!] Vercel preview/production (needs owner authorization and accounts)

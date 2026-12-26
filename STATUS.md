@@ -1,31 +1,39 @@
 # Status
 
-Last updated: 2026-12-26 — Phases 1–3 (services + partner/public/admin-CMS UI) integrated.
+Last updated: 2026-12-26 — all six phases implemented locally; nothing deployed.
 
 ## Verified (commands run on the integrated tree)
-- `pnpm typecheck` clean · `pnpm lint` 0 errors · `pnpm test` 153 tests passing (unit + integration against local Postgres) · `pnpm build` succeeds · `pnpm audit --prod --audit-level=high` clean.
-- Sign-in with a seeded account returns a session; anonymous access to protected pages redirects.
-- Dev server (`pnpm dev`) serves home, search, admin, partner, auth routes locally.
+- `pnpm build` succeeds · `pnpm typecheck` clean · `pnpm lint` 0 problems · `pnpm audit --prod --audit-level=high` clean.
+- `pnpm test`: 39 files, 404 tests passing (unit + integration against local Postgres).
+- Role crawl against the dev server: every static admin, partner and builder page returns 200 for the matching seeded login.
+- Browser check of the home page and the admin lead queue with seeded data.
+- A scan confirms no server page imports non-component values from client modules (the class of bug that crashed `/admin/leads` and was fixed).
+
+## Implemented
+Public site (home, search with map fallback, detail, builders, localities, compare, blog, guides, pages, enquiry and visit forms, privacy requests) · auth with MFA · admin (projects wizard + workflow + versions, builders, inventory, CRM, partners, disputes, support, visits, bookings, finance, reports, builder requests, CMS, SEO, privacy, marketing studio, audit, settings, jobs) · partner workspace (onboarding, KYC, leads, tasks, referrals, visits, bookings, commissions, support) · builder workspace (scoped projects, inventory requests, booking confirmation, milestones, visits, masked leads) · background job runner with cron endpoint.
 
 ## Known gaps / honest limits
-- No browser e2e run yet (spec written; Playwright browsers not installed on CI/local).
+- Browser e2e has only the public-journey spec; admin/partner/builder flows are covered by service/route integration tests, not browser tests. No screenshot review yet at 1440/1280/768/390/360.
 - Map shows a list-only fallback until `NEXT_PUBLIC_MAP_STYLE_URL` is provided.
-- Project imagery is a generated "illustrative — development only" plate; no real photography exists.
-- Partner approval requires a VERIFIED KYC document, which requires a malware scanner. With none configured, KYC stays PENDING_SCAN and approval is blocked unless `AppSetting partner.kycRequired=false` is set (documented trade-off).
-- Seed projects are `noindex`; sitemap lists no projects until real ones are published.
-- Legal/consent/agreement text is draft and marked for legal review.
-- Referral QR codes are not generated (copyable link only).
-- Admin has no partner-review / CRM screens yet; referral route `/r/[token]` and job runner are pending (Phase 3 remainder).
+- Imagery is generated "illustrative — development only" artwork; seed projects are `noindex`.
+- Partner approval requires a VERIFIED KYC document, which requires a malware scanner; with none configured KYC stays PENDING_SCAN and approval is blocked unless `AppSetting partner.kycRequired=false`.
+- Marketing/Meta/WhatsApp/Google Ads code paths have never run against a real provider; pinned API versions (Meta v24.0, Google Ads v21) and the Meta housing-ad rule were written from memory and must be verified.
+- Homepage does not yet read CMS hero copy/featured projects; SEO redirects are not applied on not-found pages; referral cookie is not yet used by enquiries when the `ref` parameter is absent.
+- Builder media uploads are not offered (upload purposes are staff-only).
+- Cron is daily (Hobby limit); hold expiry and reminders want a 5-minute cadence on a paid plan or an external scheduler.
+- CI actions are pinned to major tags, not commit SHAs.
+- Legal/consent/agreement text is draft and needs legal review.
+- Local dev sign-in is rate limited to 5 per minute per IP.
 
 ## Blocked / needs owner (nothing below is faked)
 | Item | Needed |
 |---|---|
 | Map tiles | Licensed tile/style provider key |
-| Real imagery and project data | Rights-cleared photography, confirmed project records, RERA details |
+| Real imagery, project data, builders | Rights-cleared photography, confirmed records, RERA details |
 | Email delivery | Resend (or other) account; dev logs emails to the server console |
 | Google sign-in | OAuth client ID/secret |
 | Meta / WhatsApp / Google Ads / GA4 / Search Console | Owned business assets, API permissions, app review |
-| Malware scanner | clamd or equivalent service for uploads |
+| Malware scanner | clamd or equivalent service |
 | Production storage / database | Vercel Blob or S3; managed Postgres (preview + prod) |
-| Vercel/GitHub | Account authorization before any deploy or push |
-| Business rules | Commission triggers/tax, lead lock window confirmation, legal disclosure text, launch cities |
+| Vercel/GitHub | Authorization before any push or deploy (nothing pushed yet) |
+| Business rules | Commission triggers/tax, lead lock window, legal disclosure text, launch cities |

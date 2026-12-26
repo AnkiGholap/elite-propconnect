@@ -21,10 +21,9 @@ export function LeadStatusBadge({ status }: { status: string }) {
   return <Badge tone={TONE[s] ?? "neutral"}>{LEAD_STATUS_LABEL[s] ?? status}</Badge>;
 }
 
-export const sourceLabel = (s: string) => s.toLowerCase().replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+import { inputClass, sourceLabel } from "./shared-utils";
 
-export const inputClass =
-  "block min-h-11 w-full rounded-[var(--radius)] border border-border-strong bg-surface px-3 text-[15px] font-normal aria-[invalid=true]:border-danger";
+export { inputClass, sourceLabel };
 
 export function Drawer({ open, onOpenChange, title, description, children }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: string; children: React.ReactNode }) {
   return (

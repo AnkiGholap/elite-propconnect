@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { mediaUrl } from "./media-url";
 import { cn } from "@/lib/utils";
 import { MEDIA_KIND_LABELS } from "@/features/public/project-view";
 
@@ -68,9 +69,6 @@ export function Plate({ seed, className, showLabel = true }: { seed: string; cla
   );
 }
 
-export function mediaUrl(key: string) {
-  return `/media/${key.split("/").map(encodeURIComponent).join("/")}`;
-}
 
 /** Renders served media when available, otherwise the generated plate. Only public/ keys are ever requested. */
 export function ProjectImage({

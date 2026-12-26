@@ -22,7 +22,7 @@ export const projectUpdateSchema = z
   .object({
     description: text(8000).optional(),
     tagline: text(200).optional(),
-    possessionDate: z.string().regex(/^\d{4}-\d{2}$/, "Use YYYY-MM").nullable().optional(),
+    possessionDate: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM").nullable().optional(),
     constructionStatus: z.enum(CONSTRUCTION_STATUSES).optional(),
     amenities: z.array(text(80).min(1)).max(80).optional(),
     configurations: z

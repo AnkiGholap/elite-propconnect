@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Markdown } from "@/components/cms/markdown";
 import { JsonLd, breadcrumbLd } from "@/components/public/json-ld";
-import { mediaUrl } from "@/components/public/project-image";
+import { mediaUrl } from "@/components/public/media-url";
 import { PageHeader, Section } from "@/components/public/section";
 import { contentMetadata } from "@/features/cms/meta";
 import { LOCALITY_GUIDE_FIELDS } from "@/features/cms/schema";

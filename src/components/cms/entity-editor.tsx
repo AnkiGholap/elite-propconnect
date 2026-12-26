@@ -15,13 +15,6 @@ import { WorkflowPanel, type WorkflowInfo } from "./workflow-panel";
 
 type Content = PostContent | PageContent | LocalityContent;
 
-export const blankContent = (kind: CmsKind): Content =>
-  kind === "post"
-    ? { title: "", slug: "", excerpt: "", body: "" }
-    : kind === "page"
-      ? { title: "", slug: "", sections: [] }
-      : { city: "", name: "", slug: "", summary: "", gettingAround: "", livingHere: "", amenitiesAndSchools: "", investmentNotes: "", bestFor: [], sourcesNote: "", heroImageKey: null, heroAlt: "", latitude: null, longitude: null };
-
 const GUIDE_LABELS: Record<(typeof LOCALITY_GUIDE_FIELDS)[number], { label: string; hint: string }> = {
   gettingAround: { label: "Getting around", hint: "Metro, bus, arterial roads, typical commute times to major hubs, and how they were checked." },
   livingHere: { label: "Living here", hint: "Neighbourhood character, noise, water and power reliability, who lives here today." },

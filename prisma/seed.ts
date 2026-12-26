@@ -3,6 +3,7 @@ import { db } from "@/server/db";
 import type { RoleKey } from "@/generated/prisma/enums";
 import { projectDraftSchema, slugify, type ProjectDraft } from "@/features/projects/schema";
 import { BUILDERS, DEMO_PROJECTS, type DemoProject } from "./demo-data";
+import { seedCrm } from "./demo-crm";
 import { DEMO_MEDIA, writeDemoMedia } from "./demo-media";
 
 const DEFAULT_PASSWORD = "Epc-Local-Dev-Only-Passw0rd!2026";
@@ -214,7 +215,7 @@ async function main() {
     { email: "partner@epc.test", name: "Priya Nair", role: "CHANNEL_PARTNER", org: null }, passwordHash, null,
   );
   await db.partnerProfile.upsert({
-    where: { userId: partnerUser.id }, update: {},
+    where: { userId: partnerUser.id }, update: { companyName: "Nair & Co. Realty Advisors", contactName: "Priya Nair" },
     create: {
       userId: partnerUser.id, companyName: "Nair & Co. Realty Advisors", contactName: "Priya Nair", phone: "+919800000001",
       city: "Mumbai", serviceRegions: ["Mumbai", "Pune"], reraNumber: "DEMO-A0001", status: "APPROVED",
@@ -234,7 +235,8 @@ async function main() {
     if (await seedProject(p, i, builderIds.get(p.builder)!.builderId, editorId, amenityIds)) created++;
   }
 
-  console.info(`Seed complete: ${STAFF.length + 1} users, ${BUILDERS.length} builders, ${created} new projects (${DEMO_PROJECTS.length - created} already present).`);
+  const crm = await seedCrm(users);
+  console.info(`Seed complete: ${STAFF.length + 1} users, ${BUILDERS.length} builders, ${created} new projects (${DEMO_PROJECTS.length - created} already present), ${crm} demo leads.`);
   console.info(`Demo logins (${STAFF.map((s) => s.email).join(", ")}, partner@epc.test)`);
   console.info(usingDefault ? `Password (dev-only default): ${DEFAULT_PASSWORD}` : "Password: value of SEED_PASSWORD");
   console.info("Staff MFA: set REQUIRE_STAFF_MFA=false in your local .env to use staff logins without enrolment.");

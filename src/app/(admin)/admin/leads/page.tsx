@@ -8,7 +8,7 @@ import { leadFilterOptions, listLeadsAdmin, parseLeadFilters } from "@/server/se
 import { requireLeadAccess } from "@/components/admin/crm/guards";
 import { LeadsTable } from "@/components/admin/crm/leads-table";
 import { SavedFilters } from "@/components/admin/crm/saved-filters";
-import { inputClass, sourceLabel } from "@/components/admin/crm/shared";
+import { inputClass, sourceLabel } from "@/components/admin/crm/shared-utils";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Leads" };

@@ -4,7 +4,8 @@ import { marketingReport } from "@/server/services/marketing-campaigns";
 import { PageHeader, Panel, TableShell, Td, Th } from "@/components/admin/page";
 import { EmptyState } from "@/components/ui/status";
 import { buttonClass } from "@/components/ui/button";
-import { StatusPill, rupees } from "@/components/marketing/ui";
+import { StatusPill } from "@/components/marketing/ui";
+import { rupees } from "@/components/marketing/format";
 import { dayRangeUtc, lastDaysIst } from "@/features/marketing/calendar";
 import { formatDateTimeIST } from "@/lib/format";
 

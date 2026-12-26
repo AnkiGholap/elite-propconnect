@@ -819,3 +819,13 @@ export async function pendingBuilderRequestCount(actor: Actor | null): Promise<n
   if (kinds.length === 0) return 0;
   return db.builderChangeRequest.count({ where: { status: "PENDING", kind: { in: kinds } } });
 }
+
+/** Cheap count for the navigation badge: held bookings to decide plus recently rejected requests. */
+export async function builderAttentionCount(actor: Actor | null): Promise<number> {
+  const s = await builderScope(actor);
+  const [held, rejected] = await Promise.all([
+    db.booking.count({ where: { project: s.projectWhere, status: "HELD" } }),
+    db.builderChangeRequest.count({ where: { builderId: { in: s.builderIds }, status: "REJECTED", reviewedAt: { gte: new Date(Date.now() - 30 * 86_400_000) } } }),
+  ]);
+  return held + rejected;
+}

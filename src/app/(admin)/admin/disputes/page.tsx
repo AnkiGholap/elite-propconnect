@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui/button";
 import { requirePermission } from "@/server/auth/session";
 import { listDisputesAdmin } from "@/server/services/crm-admin";
 import { ResolveDispute } from "@/components/admin/crm/dispute-resolve";
-import { inputClass } from "@/components/admin/crm/shared";
+import { inputClass } from "@/components/admin/crm/shared-utils";
 import { formatDateIST } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Ownership disputes" };

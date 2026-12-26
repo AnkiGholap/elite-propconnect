@@ -5,7 +5,7 @@ import { EmptyState, ErrorState } from "@/components/ui/status";
 import { buttonClass } from "@/components/ui/button";
 import { globalSearch, type SearchHit } from "@/server/services/search";
 import { requireStaff } from "@/components/admin/crm/guards";
-import { inputClass } from "@/components/admin/crm/shared";
+import { inputClass } from "@/components/admin/crm/shared-utils";
 
 export const metadata: Metadata = { title: "Search" };
 

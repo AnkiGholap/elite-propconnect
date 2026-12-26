@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, Building2, ChevronsLeft, ChevronsRight, FolderKanban, Handshake, Home, Layers, Menu, ScrollText, Scale, Search, Settings, LifeBuoy, Users, X, CalendarCheck, KeyRound, Wallet, BarChart3, FileText, SearchCheck, ShieldCheck, Megaphone } from "lucide-react";
+import { Bell, Building2, ChevronsLeft, ChevronsRight, FolderKanban, Handshake, Home, Layers, Menu, ScrollText, Scale, Search, Settings, LifeBuoy, Users, X, CalendarCheck, KeyRound, Wallet, BarChart3, FileText, SearchCheck, ShieldCheck, Megaphone, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavGroup, NavIcon } from "./nav";
 
 const ICONS: Record<NavIcon, typeof Home> = {
   home: Home, builders: Building2, projects: FolderKanban, inventory: Layers, leads: Users, partners: Handshake,
-  disputes: Scale, support: LifeBuoy, audit: ScrollText, settings: Settings, bell: Bell, search: Search, visits: CalendarCheck, bookings: KeyRound, finance: Wallet, reports: BarChart3, content: FileText, seo: SearchCheck, privacy: ShieldCheck, marketing: Megaphone,
+  disputes: Scale, support: LifeBuoy, audit: ScrollText, settings: Settings, bell: Bell, search: Search, visits: CalendarCheck, bookings: KeyRound, finance: Wallet, reports: BarChart3, content: FileText, seo: SearchCheck, privacy: ShieldCheck, marketing: Megaphone, requests: Inbox,
 };
 const STORE = "epc:admin-nav-collapsed";
 

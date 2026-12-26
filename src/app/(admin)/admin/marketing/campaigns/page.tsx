@@ -6,7 +6,8 @@ import { listCampaigns } from "@/server/services/marketing-campaigns";
 import { PageHeader, TableShell, Td, Th } from "@/components/admin/page";
 import { EmptyState } from "@/components/ui/status";
 import { buttonClass } from "@/components/ui/button";
-import { StatusPill, rupees } from "@/components/marketing/ui";
+import { StatusPill } from "@/components/marketing/ui";
+import { rupees } from "@/components/marketing/format";
 
 export const metadata: Metadata = { title: "Campaigns" };
 

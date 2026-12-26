@@ -12,7 +12,7 @@ import { CardActions } from "@/components/public/card-actions";
 import { formatDateIST, formatPaise } from "@/lib/format";
 import { CONSTRUCTION_LABELS, TYPE_LABELS, formatPossession, priceRangeLabel } from "@/features/public/project-view";
 import { siteUrl } from "@/features/public/site";
-import { mediaUrl } from "@/components/public/project-image";
+import { mediaUrl } from "@/components/public/media-url";
 import { getPublicProject, getRelatedProjects } from "@/server/services/public-projects";
 
 type Props = { params: Promise<{ slug: string }> };
