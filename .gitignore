@@ -1,5 +1,21 @@
 node_modules/
-.env
 .next/
+.env
+.env.*
+!.env.example
 *.log
 .DS_Store
+coverage/
+test-results/
+playwright-report/
+qa-artifacts/
+.vercel
+uploads-dev/
+src/generated/
+# local-only briefing material
+ELITEPROPCONNECT_FINAL_PROMPT.md
+ElitePropConnect_Claude_Code_Starter.zip
+ElitePropConnect*.png
+design/
+design-reference/
+.claude/

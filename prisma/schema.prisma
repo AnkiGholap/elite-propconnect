@@ -1,0 +1,1442 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Money is stored as BigInt minor units (paise) + ISO currency. All timestamps UTC.
+
+// ───────────────────────── Enums ─────────────────────────
+enum RoleKey {
+  SUPER_ADMIN
+  OPERATIONS_ADMIN
+  PROJECT_EDITOR
+  SALES_MANAGER
+  SALES_EXECUTIVE
+  MARKETING_MANAGER
+  MARKETING_EDITOR
+  FINANCE_APPROVER
+  CHANNEL_PARTNER
+  BUILDER_USER
+}
+
+enum OrgType {
+  BROKERAGE
+  BUILDER
+  PARTNER
+}
+
+enum PartnerStatus {
+  DRAFT
+  PENDING_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum KycStatus {
+  PENDING_SCAN
+  PENDING_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum ProjectStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ConstructionStatus {
+  UPCOMING
+  NEW_LAUNCH
+  UNDER_CONSTRUCTION
+  READY_TO_MOVE
+}
+
+enum PropertyType {
+  APARTMENT
+  VILLA
+  PENTHOUSE
+  PLOT
+  COMMERCIAL
+  TOWNSHIP
+}
+
+enum MediaKind {
+  PHOTO
+  RENDER
+  ILLUSTRATION
+  VIDEO
+  FLOOR_PLAN
+}
+
+enum DocumentVisibility {
+  PUBLIC
+  PARTNER
+  INTERNAL
+}
+
+enum UnitStatus {
+  AVAILABLE
+  HOLD
+  BOOKED
+  UNAVAILABLE
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  SITE_VISIT
+  NEGOTIATION
+  BOOKED
+  LOST
+}
+
+enum LeadSource {
+  WEBSITE
+  PARTNER
+  META_LEAD_FORM
+  GOOGLE_ADS
+  WHATSAPP
+  REFERRAL_LINK
+  MANUAL
+  IMPORT
+}
+
+enum ConsentType {
+  CONTACT
+  MARKETING_EMAIL
+  MARKETING_WHATSAPP
+  DATA_PROCESSING
+}
+
+enum DisputeStatus {
+  OPEN
+  RESOLVED_KEEP
+  RESOLVED_TRANSFER
+  REJECTED
+}
+
+enum VisitStatus {
+  REQUESTED
+  SCHEDULED
+  RESCHEDULED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum BookingStatus {
+  REQUESTED
+  HELD
+  BUILDER_CONFIRMED
+  CANCELLED
+  EXPIRED
+  REJECTED
+}
+
+enum ClaimStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  INVOICED
+  PAID
+  REVERSED
+}
+
+enum PostStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  SCHEDULED
+  PUBLISHING
+  PUBLISHED
+  FAILED
+  CANCELLED
+  STALE
+}
+
+enum Channel {
+  INSTAGRAM
+  FACEBOOK
+  WHATSAPP_CHANNEL
+  WHATSAPP_STATUS
+  WHATSAPP_API
+}
+
+enum CampaignStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+enum AdPlatform {
+  META
+  GOOGLE
+}
+
+enum IntegrationStatus {
+  NOT_CONFIGURED
+  CONFIGURED
+  CONNECTED
+  PERMISSION_LIMITED
+  ACTION_REQUIRED
+  FAILED
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  DEAD
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+// ───────────────────────── Identity (Better Auth tables + app fields) ─────────────────────────
+model User {
+  id               String    @id @default(cuid())
+  name             String
+  email            String    @unique
+  emailVerified    Boolean   @default(false)
+  image            String?
+  phone            String?
+  twoFactorEnabled Boolean   @default(false)
+  active           Boolean   @default(true)
+  lastLoginAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  sessions     Session[]
+  accounts     Account[]
+  twoFactors   TwoFactor[]
+  memberships  UserMembership[]
+  notifications Notification[]
+  partnerProfile PartnerProfile?
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+model TwoFactor {
+  id          String @id @default(cuid())
+  secret      String
+  backupCodes String
+  userId      String
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("two_factors")
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  type      OrgType
+  name      String
+  slug      String   @unique
+  active    Boolean  @default(true)
+  timezone  String   @default("Asia/Kolkata")
+  currency  String   @default("INR")
+  settings  Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships    UserMembership[]
+  builderProfile BuilderProfile?
+
+  @@map("organizations")
+}
+
+model UserMembership {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  role           RoleKey
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+
+  @@unique([userId, organizationId, role])
+  @@index([organizationId])
+  @@map("user_memberships")
+}
+
+// ───────────────────────── Partners ─────────────────────────
+model PartnerProfile {
+  id             String        @id @default(cuid())
+  userId         String        @unique
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String?
+  companyName    String
+  contactName    String
+  phone          String
+  city           String?
+  serviceRegions String[]
+  reraNumber     String?
+  status         PartnerStatus @default(DRAFT)
+  reviewNote     String?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  referralCode   String        @unique
+  consentAt      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  kycDocuments PartnerKycDocument[]
+  agreements   PartnerAgreement[]
+  leads        Lead[]
+  referralLinks ReferralLink[]
+  claims       CommissionClaim[]
+
+  @@index([status])
+  @@map("partner_profiles")
+}
+
+model PartnerKycDocument {
+  id         String     @id @default(cuid())
+  partnerId  String
+  partner    PartnerProfile @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  docType    String
+  storageKey String
+  mimeType   String
+  sizeBytes  Int
+  status     KycStatus  @default(PENDING_SCAN)
+  createdAt  DateTime   @default(now())
+
+  @@index([partnerId])
+  @@map("partner_kyc_documents")
+}
+
+model PartnerAgreement {
+  id         String   @id @default(cuid())
+  partnerId  String
+  partner    PartnerProfile @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  version    String
+  acceptedAt DateTime
+  ipAddress  String?
+  storageKey String?
+
+  @@unique([partnerId, version])
+  @@map("partner_agreements")
+}
+
+// ───────────────────────── Builders ─────────────────────────
+model BuilderProfile {
+  id             String       @id @default(cuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  slug           String       @unique
+  description    String?
+  logoKey        String?
+  website        String?
+  reraNumber     String?
+  authorizationEvidenceKey String?
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  contacts BuilderContact[]
+  projects Project[]
+
+  @@map("builder_profiles")
+}
+
+model BuilderContact {
+  id        String         @id @default(cuid())
+  builderId String
+  builder   BuilderProfile @relation(fields: [builderId], references: [id], onDelete: Cascade)
+  name      String
+  role      String?
+  email     String?
+  phone     String?
+
+  @@index([builderId])
+  @@map("builder_contacts")
+}
+
+// ───────────────────────── Projects ─────────────────────────
+model Project {
+  id                 String             @id @default(cuid())
+  builderId          String
+  builder            BuilderProfile     @relation(fields: [builderId], references: [id])
+  status             ProjectStatus      @default(DRAFT)
+  slug               String?            @unique
+  // Working copy (draft). Published snapshot lives in ProjectVersion.
+  draft              Json
+  currentVersionId   String?            @unique
+  publishedVersionId String?            @unique
+  createdById        String
+  submittedById      String?
+  approvedById       String?
+  publishedAt        DateTime?
+  deletedAt          DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  versions       ProjectVersion[]   @relation("ProjectVersions")
+  currentVersion ProjectVersion?    @relation("CurrentVersion", fields: [currentVersionId], references: [id])
+  publishedVersion ProjectVersion?  @relation("PublishedVersion", fields: [publishedVersionId], references: [id])
+  location       ProjectLocation?
+  configurations PropertyConfiguration[]
+  amenities      ProjectAmenity[]
+  media          ProjectMedia[]
+  documents      ProjectDocument[]
+  towers         Tower[]
+  units          Unit[]
+  assignments    ProjectAssignment[]
+  incentiveRules IncentiveRule[]
+  commissionRules CommissionRule[]
+  leadInterests  LeadProjectInterest[]
+  siteVisits     SiteVisit[]
+  bookings       Booking[]
+  slugRedirects  SlugRedirect[]
+
+  @@index([status])
+  @@index([builderId])
+  @@map("projects")
+}
+
+// Immutable snapshot of a project at a given workflow transition (submit/approve/publish).
+model ProjectVersion {
+  id         String        @id @default(cuid())
+  projectId  String
+  project    Project       @relation("ProjectVersions", fields: [projectId], references: [id], onDelete: Cascade)
+  number     Int
+  status     ProjectStatus
+  snapshot   Json
+  note       String?
+  createdById String
+  createdAt  DateTime      @default(now())
+
+  currentOf   Project? @relation("CurrentVersion")
+  publishedOf Project? @relation("PublishedVersion")
+
+  @@unique([projectId, number])
+  @@map("project_versions")
+}
+
+model ProjectLocation {
+  id           String   @id @default(cuid())
+  projectId    String   @unique
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  city         String
+  locality     String
+  state        String
+  pincode      String?
+  addressLine  String?
+  latitude     Decimal? @db.Decimal(9, 6)
+  longitude    Decimal? @db.Decimal(9, 6)
+  coordsVerified Boolean @default(false)
+  landmarks    Json?
+
+  @@index([city, locality])
+  @@map("project_locations")
+}
+
+model PropertyConfiguration {
+  id           String       @id @default(cuid())
+  projectId    String
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type         PropertyType
+  bedrooms     Int?
+  label        String
+  carpetAreaSqft Int?
+  priceMinPaise BigInt?
+  priceMaxPaise BigInt?
+  currency     String       @default("INR")
+  priceUpdatedAt DateTime?
+  units        Unit[]
+
+  @@index([projectId])
+  @@map("property_configurations")
+}
+
+model Amenity {
+  id       String           @id @default(cuid())
+  name     String           @unique
+  category String?
+  projects ProjectAmenity[]
+
+  @@map("amenities")
+}
+
+model ProjectAmenity {
+  projectId String
+  amenityId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  amenity   Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, amenityId])
+  @@map("project_amenities")
+}
+
+model ProjectMedia {
+  id         String    @id @default(cuid())
+  projectId  String
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind       MediaKind
+  storageKey String
+  alt        String
+  sortOrder  Int       @default(0)
+  isHero     Boolean   @default(false)
+  width      Int?
+  height     Int?
+  createdAt  DateTime  @default(now())
+
+  @@index([projectId, sortOrder])
+  @@map("project_media")
+}
+
+model ProjectDocument {
+  id         String             @id @default(cuid())
+  projectId  String
+  project    Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title      String
+  storageKey String
+  mimeType   String
+  visibility DocumentVisibility @default(PUBLIC)
+  createdAt  DateTime           @default(now())
+
+  @@index([projectId])
+  @@map("project_documents")
+}
+
+model ProjectAssignment {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, userId])
+  @@map("project_assignments")
+}
+
+model SlugRedirect {
+  id        String   @id @default(cuid())
+  oldSlug   String   @unique
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@map("slug_redirects")
+}
+
+// ───────────────────────── Inventory ─────────────────────────
+model Tower {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  floorsCount Int?
+  floors    Floor[]
+  units     Unit[]
+
+  @@unique([projectId, name])
+  @@map("towers")
+}
+
+model Floor {
+  id      String @id @default(cuid())
+  towerId String
+  tower   Tower  @relation(fields: [towerId], references: [id], onDelete: Cascade)
+  number  Int
+  units   Unit[]
+
+  @@unique([towerId, number])
+  @@map("floors")
+}
+
+model Unit {
+  id              String        @id @default(cuid())
+  projectId       String
+  project         Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  towerId         String?
+  tower           Tower?        @relation(fields: [towerId], references: [id])
+  floorId         String?
+  floor           Floor?        @relation(fields: [floorId], references: [id])
+  configurationId String?
+  configuration   PropertyConfiguration? @relation(fields: [configurationId], references: [id])
+  code            String
+  status          UnitStatus    @default(AVAILABLE)
+  pricePaise      BigInt?
+  currency        String        @default("INR")
+  statusSource    String?
+  statusUpdatedAt DateTime      @default(now())
+  version         Int           @default(0)
+  createdAt       DateTime      @default(now())
+
+  events   InventoryEvent[]
+  prices   PriceHistory[]
+  bookings Booking[]
+
+  @@unique([projectId, code])
+  @@index([projectId, status])
+  @@map("units")
+}
+
+model InventoryEvent {
+  id         String     @id @default(cuid())
+  unitId     String
+  unit       Unit       @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  fromStatus UnitStatus?
+  toStatus   UnitStatus
+  actorId    String?
+  reason     String?
+  source     String?
+  createdAt  DateTime   @default(now())
+
+  @@index([unitId, createdAt])
+  @@map("inventory_events")
+}
+
+model PriceHistory {
+  id         String   @id @default(cuid())
+  unitId     String
+  unit       Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  pricePaise BigInt
+  currency   String   @default("INR")
+  actorId    String?
+  createdAt  DateTime @default(now())
+
+  @@index([unitId, createdAt])
+  @@map("price_history")
+}
+
+// ───────────────────────── Leads / CRM ─────────────────────────
+model Lead {
+  id            String     @id @default(cuid())
+  name          String
+  email         String?
+  phone         String?
+  // Normalised identity used for dedupe: E.164-ish phone digits or lower-cased email.
+  contactKey    String
+  source        LeadSource
+  status        LeadStatus @default(NEW)
+  lostReason    String?
+  score         Int        @default(0)
+  ownerPartnerId String?
+  ownerPartner  PartnerProfile? @relation(fields: [ownerPartnerId], references: [id])
+  ownershipExpiresAt DateTime?
+  assignedToId  String?
+  notes         String?
+  preferences   Json?
+  attribution   Json?
+  slaDueAt      DateTime?
+  firstContactedAt DateTime?
+  deletedAt     DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  consents      ConsentRecord[]
+  interests     LeadProjectInterest[]
+  assignments   LeadAssignment[]
+  statusHistory LeadStatusHistory[]
+  activities    LeadActivity[]
+  tasks         Task[]
+  visits        SiteVisit[]
+  bookings      Booking[]
+  disputes      LeadDispute[]
+  claims        CommissionClaim[]
+
+  @@index([contactKey])
+  @@index([ownerPartnerId, status])
+  @@index([assignedToId, status])
+  @@index([createdAt])
+  @@map("leads")
+}
+
+model LeadProjectInterest {
+  id        String  @id @default(cuid())
+  leadId    String
+  lead      Lead    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([leadId, projectId])
+  @@map("lead_project_interests")
+}
+
+model ConsentRecord {
+  id          String      @id @default(cuid())
+  leadId      String?
+  lead        Lead?       @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  subjectKey  String
+  type        ConsentType
+  granted     Boolean
+  textVersion String
+  source      String
+  ipAddress   String?
+  createdAt   DateTime    @default(now())
+
+  @@index([subjectKey, type])
+  @@map("consent_records")
+}
+
+model LeadAssignment {
+  id         String   @id @default(cuid())
+  leadId     String
+  lead       Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assigneeId String
+  assignedById String?
+  method     String
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@index([leadId, active])
+  @@map("lead_assignments")
+}
+
+model LeadStatusHistory {
+  id        String      @id @default(cuid())
+  leadId    String
+  lead      Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  fromStatus LeadStatus?
+  toStatus  LeadStatus
+  actorId   String?
+  reason    String?
+  createdAt DateTime    @default(now())
+
+  @@index([leadId, createdAt])
+  @@map("lead_status_history")
+}
+
+model LeadActivity {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actorId   String?
+  kind      String
+  body      String?
+  createdAt DateTime @default(now())
+
+  @@index([leadId, createdAt])
+  @@map("lead_activities")
+}
+
+model LeadDispute {
+  id          String        @id @default(cuid())
+  leadId      String
+  lead        Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  raisedByPartnerId String
+  status      DisputeStatus @default(OPEN)
+  note        String?
+  resolution  String?
+  resolvedById String?
+  createdAt   DateTime      @default(now())
+  resolvedAt  DateTime?
+
+  @@index([leadId])
+  @@map("lead_disputes")
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  leadId      String?
+  lead        Lead?     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assigneeId  String
+  title       String
+  dueAt       DateTime?
+  doneAt      DateTime?
+  reminderSentAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([assigneeId, doneAt, dueAt])
+  @@map("tasks")
+}
+
+model ReferralLink {
+  id        String         @id @default(cuid())
+  partnerId String
+  partner   PartnerProfile @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  token     String         @unique
+  projectId String?
+  utm       Json?
+  revokedAt DateTime?
+  clicks    Int            @default(0)
+  createdAt DateTime       @default(now())
+
+  @@index([partnerId])
+  @@map("referral_links")
+}
+
+// ───────────────────────── Visits & bookings ─────────────────────────
+model SiteVisit {
+  id          String      @id @default(cuid())
+  leadId      String
+  lead        Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  projectId   String
+  project     Project     @relation(fields: [projectId], references: [id])
+  status      VisitStatus @default(REQUESTED)
+  scheduledAt DateTime?
+  requestedById String?
+  outcome     String?
+  feedback    String?
+  confirmToken String?    @unique
+  confirmTokenExpiresAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  events VisitEvent[]
+
+  @@index([projectId, scheduledAt])
+  @@index([leadId])
+  @@map("site_visits")
+}
+
+model VisitEvent {
+  id        String    @id @default(cuid())
+  visitId   String
+  visit     SiteVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  kind      String
+  actorId   String?
+  note      String?
+  createdAt DateTime  @default(now())
+
+  @@index([visitId])
+  @@map("visit_events")
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  reference     String        @unique
+  leadId        String
+  lead          Lead          @relation(fields: [leadId], references: [id])
+  projectId     String
+  project       Project       @relation(fields: [projectId], references: [id])
+  unitId        String?
+  unit          Unit?         @relation(fields: [unitId], references: [id])
+  status        BookingStatus @default(REQUESTED)
+  holdExpiresAt DateTime?
+  agreedPricePaise BigInt?
+  currency      String        @default("INR")
+  requestedById String?
+  confirmedById String?
+  confirmedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  events    BookingEvent[]
+  documents BookingDocument[]
+  claims    CommissionClaim[]
+
+  // At most one active (HELD/BUILDER_CONFIRMED) booking per unit is enforced by a partial unique index in the migration.
+  @@index([projectId, status])
+  @@index([leadId])
+  @@map("bookings")
+}
+
+model BookingEvent {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  kind      String
+  actorId   String?
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([bookingId])
+  @@map("booking_events")
+}
+
+model BookingDocument {
+  id         String  @id @default(cuid())
+  bookingId  String
+  booking    Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  title      String
+  storageKey String
+  createdAt  DateTime @default(now())
+
+  @@map("booking_documents")
+}
+
+// ───────────────────────── Commission & finance ─────────────────────────
+model IncentiveRule {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String
+  detail    String
+  validFrom DateTime
+  validTo   DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+  @@map("incentive_rules")
+}
+
+model CommissionRule {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  enabled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  versions CommissionRuleVersion[]
+
+  @@index([projectId])
+  @@map("commission_rules")
+}
+
+model CommissionRuleVersion {
+  id         String         @id @default(cuid())
+  ruleId     String
+  rule       CommissionRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  number     Int
+  // basis points of agreed price (e.g. 200 = 2.00%); trigger: BOOKING | AGREEMENT | MILESTONE
+  rateBps    Int
+  trigger    String
+  milestones Json?
+  approvedById String?
+  effectiveFrom DateTime
+  createdAt  DateTime       @default(now())
+
+  claims CommissionClaim[]
+
+  @@unique([ruleId, number])
+  @@map("commission_rule_versions")
+}
+
+model CommissionClaim {
+  id          String         @id @default(cuid())
+  partnerId   String
+  partner     PartnerProfile @relation(fields: [partnerId], references: [id])
+  bookingId   String
+  booking     Booking        @relation(fields: [bookingId], references: [id])
+  leadId      String
+  lead        Lead           @relation(fields: [leadId], references: [id])
+  ruleVersionId String
+  ruleVersion CommissionRuleVersion @relation(fields: [ruleVersionId], references: [id])
+  // Immutable calculation snapshot: basis, rate, trigger.
+  snapshot    Json
+  amountPaise BigInt
+  currency    String         @default("INR")
+  status      ClaimStatus    @default(DRAFT)
+  submittedById String?
+  approvedById String?
+  approvedAt  DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  events    CommissionEvent[]
+  invoices  InvoiceRecord[]
+  payouts   PayoutRecord[]
+
+  @@unique([bookingId, ruleVersionId, partnerId])
+  @@index([status])
+  @@map("commission_claims")
+}
+
+// Append-only ledger of claim state changes and adjustments (signed paise).
+model CommissionEvent {
+  id          String          @id @default(cuid())
+  claimId     String
+  claim       CommissionClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  kind        String
+  deltaPaise  BigInt          @default(0)
+  actorId     String?
+  note        String?
+  createdAt   DateTime        @default(now())
+
+  @@index([claimId, createdAt])
+  @@map("commission_events")
+}
+
+model InvoiceRecord {
+  id          String          @id @default(cuid())
+  claimId     String
+  claim       CommissionClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  number      String
+  amountPaise BigInt
+  taxPaise    BigInt          @default(0)
+  storageKey  String?
+  createdAt   DateTime        @default(now())
+
+  @@unique([claimId, number])
+  @@map("invoice_records")
+}
+
+// Records a payout decision/reconciliation only; no money movement is performed by the platform.
+model PayoutRecord {
+  id          String          @id @default(cuid())
+  claimId     String
+  claim       CommissionClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  amountPaise BigInt
+  reference   String?
+  approvedById String?
+  paidAt      DateTime?
+  createdAt   DateTime        @default(now())
+
+  @@map("payout_records")
+}
+
+// ───────────────────────── CMS & SEO ─────────────────────────
+model CmsPage {
+  id        String        @id @default(cuid())
+  slug      String        @unique
+  title     String
+  status    ContentStatus @default(DRAFT)
+  body      Json
+  seo       Json?
+  publishedAt DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@map("cms_pages")
+}
+
+model Post {
+  id        String        @id @default(cuid())
+  slug      String        @unique
+  title     String
+  excerpt   String?
+  body      String
+  status    ContentStatus @default(DRAFT)
+  seo       Json?
+  authorId  String?
+  publishedAt DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@map("posts")
+}
+
+model Faq {
+  id        String  @id @default(cuid())
+  question  String
+  answer    String
+  sortOrder Int     @default(0)
+  published Boolean @default(false)
+
+  @@map("faqs")
+}
+
+model Locality {
+  id          String        @id @default(cuid())
+  city        String
+  name        String
+  slug        String        @unique
+  description String?
+  status      ContentStatus @default(DRAFT)
+  latitude    Decimal?      @db.Decimal(9, 6)
+  longitude   Decimal?      @db.Decimal(9, 6)
+
+  @@unique([city, name])
+  @@map("localities")
+}
+
+model MediaAsset {
+  id         String   @id @default(cuid())
+  storageKey String   @unique
+  isPublic   Boolean  @default(true)
+  mimeType   String
+  sizeBytes  Int
+  alt        String?
+  uploadedById String?
+  createdAt  DateTime @default(now())
+
+  @@map("media_assets")
+}
+
+// ───────────────────────── Marketing ─────────────────────────
+model Creative {
+  id              String   @id @default(cuid())
+  projectId       String
+  projectVersionId String
+  template        String
+  format          String
+  caption         String
+  hashtags        String[]
+  landingUrl      String
+  altText         String
+  storageKey      String?
+  createdById     String
+  createdAt       DateTime @default(now())
+
+  posts SocialPost[]
+
+  @@map("creatives")
+}
+
+model SocialConnection {
+  id            String            @id @default(cuid())
+  channel       Channel
+  accountLabel  String
+  externalId    String?
+  encryptedToken String?
+  tokenExpiresAt DateTime?
+  scopes        String[]
+  status        IntegrationStatus @default(NOT_CONFIGURED)
+  lastCheckedAt DateTime?
+  createdAt     DateTime          @default(now())
+
+  @@unique([channel, externalId])
+  @@map("social_connections")
+}
+
+model SocialPost {
+  id               String     @id @default(cuid())
+  creativeId       String
+  creative         Creative   @relation(fields: [creativeId], references: [id])
+  status           PostStatus @default(DRAFT)
+  scheduledAt      DateTime?
+  createdById      String
+  approvedById     String?
+  staleReason      String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  channels SocialPostChannel[]
+
+  @@index([status, scheduledAt])
+  @@map("social_posts")
+}
+
+model SocialPostChannel {
+  id          String     @id @default(cuid())
+  postId      String
+  post        SocialPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  channel     Channel
+  status      PostStatus @default(DRAFT)
+  manual      Boolean    @default(false)
+  manualConfirmedById String?
+  manualConfirmedAt DateTime?
+  remoteId    String?
+  permalink   String?
+  failureReason String?
+  idempotencyKey String  @unique
+  attempts    Int        @default(0)
+  publishedAt DateTime?
+
+  @@map("social_post_channels")
+}
+
+model Campaign {
+  id          String         @id @default(cuid())
+  platform    AdPlatform
+  name        String
+  objective   String
+  projectId   String?
+  status      CampaignStatus @default(DRAFT)
+  budgetPaise BigInt
+  spendCapPaise BigInt
+  currency    String         @default("INR")
+  startsAt    DateTime?
+  endsAt      DateTime?
+  landingUrl  String
+  remoteId    String?
+  createdById String
+  approvedById String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  adSets  AdSet[]
+  changes CampaignChange[]
+  metrics CampaignMetric[]
+
+  @@map("campaigns")
+}
+
+model AdSet {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  name       String
+  targeting  Json
+  ads        Ad[]
+
+  @@map("ad_sets")
+}
+
+model Ad {
+  id        String @id @default(cuid())
+  adSetId   String
+  adSet     AdSet  @relation(fields: [adSetId], references: [id], onDelete: Cascade)
+  headline  String
+  body      String
+  creativeId String?
+
+  @@map("ads")
+}
+
+model CampaignChange {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  actorId    String
+  summary    String
+  createdAt  DateTime @default(now())
+
+  @@map("campaign_changes")
+}
+
+model CampaignMetric {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  date        DateTime @db.Date
+  impressions Int      @default(0)
+  reach       Int      @default(0)
+  clicks      Int      @default(0)
+  spendPaise  BigInt   @default(0)
+  conversions Int      @default(0)
+  syncedAt    DateTime @default(now())
+
+  @@unique([campaignId, date])
+  @@map("campaign_metrics")
+}
+
+model MarketingAttribution {
+  id         String   @id @default(cuid())
+  leadId     String   @unique
+  utmSource  String?
+  utmMedium  String?
+  utmCampaign String?
+  clickId    String?
+  referrer   String?
+  campaignId String?
+  createdAt  DateTime @default(now())
+
+  @@index([utmCampaign])
+  @@map("marketing_attribution")
+}
+
+model ProviderWebhookEvent {
+  id          String   @id @default(cuid())
+  provider    String
+  eventId     String
+  payload     Json
+  processedAt DateTime?
+  error       String?
+  receivedAt  DateTime @default(now())
+
+  @@unique([provider, eventId])
+  @@map("provider_webhook_events")
+}
+
+model IntegrationConnection {
+  id        String            @id @default(cuid())
+  provider  String            @unique
+  status    IntegrationStatus @default(NOT_CONFIGURED)
+  detail    String?
+  lastCheckedAt DateTime?
+  updatedAt DateTime          @updatedAt
+
+  syncRuns IntegrationSyncRun[]
+
+  @@map("integration_connections")
+}
+
+model IntegrationSyncRun {
+  id           String   @id @default(cuid())
+  connectionId String
+  connection   IntegrationConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  ok           Boolean
+  detail       String?
+  startedAt    DateTime @default(now())
+  finishedAt   DateTime?
+
+  @@map("integration_sync_runs")
+}
+
+// ───────────────────────── Platform ─────────────────────────
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  title     String
+  body      String?
+  href      String?
+  dedupeKey String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id     String  @id @default(cuid())
+  userId String
+  kind   String
+  email  Boolean @default(true)
+  inApp  Boolean @default(true)
+
+  @@unique([userId, kind])
+  @@map("notification_preferences")
+}
+
+model DeletionRequest {
+  id          String   @id @default(cuid())
+  subjectKey  String
+  contact     String
+  status      String   @default("OPEN")
+  handledById String?
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+
+  @@map("deletion_requests")
+}
+
+model SupportTicket {
+  id        String       @id @default(cuid())
+  userId    String
+  subject   String
+  body      String
+  status    TicketStatus @default(OPEN)
+  assigneeId String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  replies SupportReply[]
+
+  @@index([userId])
+  @@map("support_tickets")
+}
+
+model SupportReply {
+  id        String        @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String
+  body      String
+  createdAt DateTime      @default(now())
+
+  @@map("support_replies")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  resource   String
+  resourceId String?
+  meta       Json?
+  requestId  String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([resource, resourceId])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+model IdempotencyKey {
+  key       String   @id
+  response  Json?
+  createdAt DateTime @default(now())
+
+  @@map("idempotency_keys")
+}
+
+model OutboxEvent {
+  id            String    @id @default(cuid())
+  type          String
+  schemaVersion Int       @default(1)
+  resourceId    String?
+  actorId       String?
+  correlationId String?
+  payload       Json
+  occurredAt    DateTime  @default(now())
+  status        JobStatus @default(PENDING)
+  attempts      Int       @default(0)
+  nextRunAt     DateTime  @default(now())
+  lockedAt      DateTime?
+  lastError     String?
+
+  @@index([status, nextRunAt])
+  @@map("outbox_events")
+}
+
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+
+  @@map("rate_limits")
+}
+
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("app_settings")
+}
