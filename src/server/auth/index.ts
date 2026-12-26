@@ -35,7 +35,7 @@ export const auth = betterAuth({
   user: { additionalFields: { phone: { type: "string", required: false }, active: { type: "boolean", required: false, input: false } } },
   session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24, cookieCache: { enabled: false } },
   advanced: { useSecureCookies: process.env.NODE_ENV === "production", defaultCookieAttributes: { sameSite: "lax", httpOnly: true } },
-  rateLimit: { enabled: true, window: 60, max: 30, storage: "database", customRules: { "/sign-in/email": { window: 60, max: 5 } } },
+  rateLimit: { enabled: true, window: 60, max: 30, storage: "database", modelName: "authRateLimit", customRules: { "/sign-in/email": { window: 60, max: 5 } } },
   plugins: [twoFactor({ issuer: "ElitePropConnect" }), nextCookies()],
 });
 export const googleEnabled = googleConfigured;

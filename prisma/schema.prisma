@@ -293,11 +293,24 @@ model TwoFactor {
   id          String @id @default(cuid())
   secret      String
   backupCodes String
+  verified    Boolean   @default(true)
+  failedVerificationCount Int @default(0)
+  lockedUntil DateTime?
   userId      String
   user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("two_factors")
+}
+
+// Better Auth's own request limiter (kept apart from the app's RateLimit table).
+model AuthRateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("auth_rate_limits")
 }
 
 model Organization {

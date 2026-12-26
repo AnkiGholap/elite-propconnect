@@ -44,6 +44,8 @@ export const documentSchema = z.object({
 
 export const projectDraftSchema = z.object({
   name: text(140).min(2),
+  /** Desired public slug; applied (with a redirect from the old one) when the draft is published. */
+  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lowercase letters, numbers and hyphens").max(80).nullish(),
   tagline: text(200).default(""),
   description: text(8000).default(""),
   builderId: z.string().min(1),

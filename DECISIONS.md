@@ -14,4 +14,5 @@
 | D10 | Repo agent-guidance file is `AGENTS.md`, brief/design boards git-ignored | Owner global rule: no tool-named files or attribution in the repo | yes |
 | D11 | Defaults from brief §"Where a decision is not yet confirmed" apply (single brokerage, admin publishing, manual booking confirmation, commission rules disabled, no payments, no ad activation) | Brief | yes |
 | D12 | Lead lock window default 90 days per project | Provisional | yes (setting) |
+| D14 | No roles/permissions DB tables yet; roles are an enum on memberships with a code permission catalogue | Brief says not to model unneeded tables; custom roles can be added later without breaking callers of `can()/authorize()` | yes |
 | D13 | Node 25 runs locally but Prisma warns it is unsupported; target Node 22 LTS on Vercel | Stability | — |

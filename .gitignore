@@ -14,8 +14,6 @@ uploads-dev/
 src/generated/
 # local-only briefing material
 ELITEPROPCONNECT_FINAL_PROMPT.md
-ElitePropConnect_Claude_Code_Starter.zip
 ElitePropConnect*.png
 design/
 design-reference/
-.claude/
