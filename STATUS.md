@@ -11,7 +11,7 @@ Last updated: 2026-12-27 — all six phases implemented; preview and production 
 
 ## Deployment (verified)
 - Vercel project `elite-propconnect-v2` (personal scope), Singapore functions region, linked to the personal GitHub repo; code lives on branch `rebuild` (`main` still holds the previous implementation).
-- Preview: built from GitHub, migrates the preview Neon database on each build, demo data loaded. Production: Neon `production` branch, deployed from a clean upload (no `.env` files, checked), staff MFA enforced (admin is redirected to MFA enrolment), non-production banner absent.
+- Preview: built from GitHub, migrates the preview Neon database on each build, demo data loaded. Production: Neon `production` branch, deployed from a clean upload (no `.env` files, checked), staff MFA temporarily OFF on production (REQUIRE_STAFF_MFA=false, set at the owner's request on 2026-12-27; MUST be removed before public launch or real data), non-production banner absent.
 - Both environments are protected by Vercel Authentication (not public). Production currently contains copied demo data and demo staff accounts; remove them and set a real admin before making the site public.
 - Image storage: Cloudinary (public + authenticated). Demo illustrations are static files in `public/demo-media`.
 - Deployments from this folder must not include `.env` files (`.vercelignore` blocks them); prefer Git-based deploys.
