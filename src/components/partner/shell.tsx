@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Bell, Building2, CheckSquare, ChevronsLeft, ChevronsRight, LayoutDashboard, LifeBuoy, Link2, LogOut, Menu, UserCircle, Users, X } from "lucide-react";
+import { Bell, Building2, CalendarCheck, CheckSquare, KeyRound, Wallet, ChevronsLeft, ChevronsRight, LayoutDashboard, LifeBuoy, Link2, LogOut, Menu, UserCircle, Users, X } from "lucide-react";
 import { Wordmark } from "@/components/brand";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,9 @@ const NAV = [
   { href: "/partner", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/partner/projects", label: "Projects", icon: Building2 },
   { href: "/partner/leads", label: "My leads", icon: Users },
+  { href: "/partner/visits", label: "Site visits", icon: CalendarCheck },
+  { href: "/partner/bookings", label: "Bookings", icon: KeyRound },
+  { href: "/partner/commissions", label: "Commissions", icon: Wallet },
   { href: "/partner/tasks", label: "Tasks", icon: CheckSquare },
   { href: "/partner/referrals", label: "Referral links", icon: Link2 },
   { href: "/partner/notifications", label: "Notifications", icon: Bell, badge: true },

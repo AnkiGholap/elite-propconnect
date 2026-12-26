@@ -1453,3 +1453,22 @@ model AppSetting {
 
   @@map("app_settings")
 }
+
+// Builder-submitted changes that staff must approve before they affect live data.
+model BuilderChangeRequest {
+  id           String   @id @default(cuid())
+  builderId    String
+  projectId    String
+  kind         String   // INVENTORY_STATUS | UNIT_PRICE | PROJECT_UPDATE | COMMISSION_MILESTONE
+  payload      Json
+  status       String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  requestedById String
+  reviewedById String?
+  reviewNote   String?
+  reviewedAt   DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([builderId, status])
+  @@index([projectId])
+  @@map("builder_change_requests")
+}

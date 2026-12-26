@@ -16,7 +16,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!actor.mfa && process.env.REQUIRE_STAFF_MFA !== "false") redirect("/account/security?mfa=required");
 
   const user = await db.user.findUnique({ where: { id: actor.userId }, select: { name: true } });
-  const groups = ADMIN_NAV.map((g) => ({ ...g, items: g.items.filter((i) => !i.permission || can(actor, i.permission)) })).filter((g) => g.items.length > 0);
+  const groups = ADMIN_NAV.map((g) => ({ ...g, items: g.items.filter((i) => (i.anyOf ? i.anyOf.some((p) => can(actor, p)) : !i.permission || can(actor, i.permission))) })).filter((g) => g.items.length > 0);
 
   return (
     <AdminShell groups={groups} userName={user?.name ?? "Staff"} roleLabel={roleLabel(actor.roles)}>

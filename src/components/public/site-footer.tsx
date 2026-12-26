@@ -19,6 +19,7 @@ const COLS = [
       { href: "/partners", label: "Join as Partner" },
       { href: "/contact", label: "Contact" },
       { href: "/faq", label: "FAQ" },
+      { href: "/blog", label: "Journal" },
     ],
   },
   {
@@ -27,6 +28,7 @@ const COLS = [
       { href: "/privacy", label: "Privacy notice" },
       { href: "/terms", label: "Terms of use" },
       { href: "/grievance", label: "Grievance redressal" },
+      { href: "/privacy-request", label: "Privacy requests" },
     ],
   },
 ];
