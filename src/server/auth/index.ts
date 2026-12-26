@@ -4,13 +4,15 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins";
 import { db } from "@/server/db";
+import { appOrigin, trustedOrigins } from "@/lib/app-origin";
 import { sendEmail } from "@/server/integrations/email";
 
 const googleConfigured = !!process.env.GOOGLE_OAUTH_CLIENT_ID && !!process.env.GOOGLE_OAUTH_CLIENT_SECRET;
 
 export const auth = betterAuth({
   appName: "ElitePropConnect",
-  baseURL: process.env.BETTER_AUTH_URL ?? process.env.APP_URL,
+  baseURL: appOrigin(),
+  trustedOrigins: trustedOrigins(),
   secret: process.env.BETTER_AUTH_SECRET,
   telemetry: { enabled: false },
   database: prismaAdapter(db, { provider: "postgresql" }),

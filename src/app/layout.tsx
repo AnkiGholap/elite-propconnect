@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Instrument_Sans } from "next/font/google";
 import "./globals.css";
+import { appOrigin } from "@/lib/app-origin";
 
 const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-cormorant", display: "swap" });
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(appOrigin()),
   title: { default: "ElitePropConnect", template: "%s · ElitePropConnect" },
   description: "Premium residences across India, curated with builders and channel partners.",
 };

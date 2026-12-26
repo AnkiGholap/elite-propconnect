@@ -1,3 +1,4 @@
+import { appOrigin } from "@/lib/app-origin";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { PageHeader } from "@/components/partner/ui";
@@ -13,7 +14,7 @@ export default async function ReferralsPage() {
   const [links, projects, h] = await Promise.all([listReferralLinks(actor), listPartnerProjects(actor), headers()]);
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
-  const origin = process.env.APP_URL?.replace(/\/$/, "") ?? `${proto}://${host}`;
+  const origin = (process.env.APP_URL || process.env.VERCEL_URL ? appOrigin() : `${proto}://${host}`);
   return (
     <>
       <PageHeader title="Referral links" intro="Share a link so prospects who visit through it are attributed to you. A revoked link stops working immediately." />
