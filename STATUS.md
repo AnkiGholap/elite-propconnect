@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-26 — all six phases implemented locally; nothing deployed.
+Last updated: 2026-12-27 — all six phases implemented; preview and production deployed on Vercel (personal account), behind Vercel login.
 
 ## Verified (commands run on the integrated tree)
 - `pnpm build` succeeds · `pnpm typecheck` clean · `pnpm lint` 0 problems · `pnpm audit --prod --audit-level=high` clean.
@@ -8,6 +8,13 @@ Last updated: 2026-12-26 — all six phases implemented locally; nothing deploye
 - Role crawl against the dev server: every static admin, partner and builder page returns 200 for the matching seeded login.
 - Browser check of the home page and the admin lead queue with seeded data.
 - A scan confirms no server page imports non-component values from client modules (the class of bug that crashed `/admin/leads` and was fixed).
+
+## Deployment (verified)
+- Vercel project `elite-propconnect-v2` (personal scope), Singapore functions region, linked to the personal GitHub repo; code lives on branch `rebuild` (`main` still holds the previous implementation).
+- Preview: built from GitHub, migrates the preview Neon database on each build, demo data loaded. Production: Neon `production` branch, deployed from a clean upload (no `.env` files, checked), staff MFA enforced (admin is redirected to MFA enrolment), non-production banner absent.
+- Both environments are protected by Vercel Authentication (not public). Production currently contains copied demo data and demo staff accounts; remove them and set a real admin before making the site public.
+- Image storage: Cloudinary (public + authenticated). Demo illustrations are static files in `public/demo-media`.
+- Deployments from this folder must not include `.env` files (`.vercelignore` blocks them); prefer Git-based deploys.
 
 ## Implemented
 Public site (home, search with map fallback, detail, builders, localities, compare, blog, guides, pages, enquiry and visit forms, privacy requests) · auth with MFA · admin (projects wizard + workflow + versions, builders, inventory, CRM, partners, disputes, support, visits, bookings, finance, reports, builder requests, CMS, SEO, privacy, marketing studio, audit, settings, jobs) · partner workspace (onboarding, KYC, leads, tasks, referrals, visits, bookings, commissions, support) · builder workspace (scoped projects, inventory requests, booking confirmation, milestones, visits, masked leads) · background job runner with cron endpoint.
