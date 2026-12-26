@@ -2,6 +2,7 @@ import "server-only";
 import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { cloudinaryFromEnv } from "./cloudinary";
 
 export type StoredFile = { key: string; mimeType: string; sizeBytes: number };
 
@@ -65,8 +66,11 @@ export function getStorage(): StorageAdapter {
   if (instance) return instance;
   const driver = process.env.STORAGE_DRIVER ?? "local";
   if (driver === "local") {
-    if (process.env.APP_ENV === "production") throw new Error("Local storage is not allowed in production; configure blob/s3 storage");
+    if (process.env.APP_ENV === "production") throw new Error("Local storage is not allowed in production; set STORAGE_DRIVER=cloudinary");
     return (instance = new LocalStorage());
+  }
+  if (driver === "cloudinary") {
+    return (instance = cloudinaryFromEnv());
   }
   throw new Error(`Storage driver "${driver}" is not configured`);
 }
