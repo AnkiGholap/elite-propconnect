@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+backend/
+uploads-dev/
+design/
+design-reference/
+*.zip
+*.png
+.claude/
+.git
+node_modules
+.next
